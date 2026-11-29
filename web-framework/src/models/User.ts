@@ -8,9 +8,26 @@ interface UserProps {
     age?: number;
 }
 
+// Defines a type alias named Callback for a function that takes no arguments
+// and returns no value.
+//
+// A type alias gives a reusable name to a type. Here, Callback is shorthand
+// for the function type () => void.
+//
+// When used later as callback: Callback, the : Callback part is a type annotation.
+// A type annotation tells TypeScript what type a specific variable, parameter,
+// property, or return value is expected to have.
+//
+// In this case, it means the callback parameter must be a function that matches
+// the Callback type instead of rewriting () => void every time.
+type Callback = () => void;
+
 export class User
 {
+    events: { [key:string]: Callback[] } = {};
+
     constructor(private data: UserProps) { }
+    
 
     // The instructor uses propName: string, such as
     // get(propName: string): number | string, however my TypeScript setup rejects that
@@ -39,6 +56,15 @@ export class User
         // Object.assign() copies those properties onto the existing data object without
         // replacing properties that were not included in the update.
         Object.assign(this.data, update);
+    }
+
+    //watchs for an event with a name in string value, then request a callback which is handled by our Callback type alisase I think
+    on(eventName: string, callback: Callback) 
+    {
+        const handlers = this.events[eventName] || [];
+        handlers.push(callback);
+        this.events[eventName] = handlers;
+        
     }
 
 }
